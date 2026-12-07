@@ -1,0 +1,258 @@
+# ChatGPT Workflow 0.4.13
+
+An unsigned, source-available WebExtension for desktop Firefox 115+ and compatible Zen builds. No build step, package installation, account API token, or server is needed.
+
+## Changes in 0.4.13 — message count and navigator
+
+- A small count pill beside recognizable active conversation titles, plus an upper-right count button next to Workflow. Hover for prompt and response subtotals. The count includes resolved and unloaded history on the selected branch, visible image results, and attachment-only prompts; it excludes hidden reasoning and internal tool records and discarded branches. It counts history message records rather than prompt–response exchanges. Multi-part displayed replies may contain more than one record.
+- Click the upper-right count button to open a compact scrollable navigator of ordered prompt/response previews. Click an entry to jump to its exact identified message. Resolved targets are temporarily revealed. Unloaded history uses the bounded, cancellable existing navigation search; a failed search can occur and does not substitute another message. The approximate ordinal is only a scroll hint, never an identity.
+- The count and navigator reuse the model/timestamp history reader; no new permissions, write requests or sidebar-wide scans. Only complete active-branch mappings (or explicitly complete flat histories) are counted. On incomplete or unrecognized responses, the pill may be absent. The total is the latest fetched history, not a live server counter. Codex Cloud task histories do not yet have a validated complete-branch count. Metadata refresh is rate limited and may lag new responses. No estimate of remaining tokens or conversation termination threshold is claimed.
+- Previews are limited to 120 characters per visible message and retained in the current page's memory only, not persisted or added to diagnostics. Disable the count and navigator together in extension settings. Existing marks and settings are preserved. Test with authenticated Zen before relying on the new features.
+- Verification: 67 Node tests and 69 PASS checks across 14 offline Chromium fixture suites (including the full-history and navigator regression fixture). Live Zen integration is unverified.
+
+## Changes in 0.4.12 — image replies, Codex Cloud and Work transcripts
+
+- Recognize generated-image galleries with stable message identifiers even when they have no ordinary assistant-message wrapper. Image-only replies get resolution, bookmark and resume controls, and metadata pills where history or DOM metadata provides them. The attributed model/effort can describe the assistant that invoked the image tool, not the underlying image renderer; the tooltip identifies this distinction. User-uploaded images are not treated as assistant outputs.
+- Support explicit user/assistant message identifiers and alternate transcript layouts on Work and Codex routes. Codex Cloud task routes have separately namespaced local workflow state and a read-only task-history adapter. If a message has no DOM ID, the adapter attempts a unique match to an identifiable backend turn using normalized text fingerprints. Ambiguous matches, diffs and unrelated UI are excluded. No ordinal or current-picker guessing. Task metadata is fetched only from same-origin history endpoints; missing information remains unknown. Work conversation routes with recognizable UUIDs use ordinary conversation history metadata. Unrecognized routes and layouts may still lack controls. Heading completion and heading resume flags now also work in list-wrapped transcripts.
+- Resolution, bookmarks, resume points, next-action notes, metadata and identifiable heading completion use the existing local state machinery. Ordinary chat keys and permissions are unchanged; bulk deletion and branch automation remain restricted to ordinary chat routes. These changes introduce no prompt submission or new server mutations.
+- Verification: 64 Node tests and 65 PASS checks across 13 offline Chromium fixture suites. The image fixture follows a publicly described ChatGPT transcript structure; the Codex and Work fixtures are synthetic. Authenticated Firefox/Zen, Codex and Work layouts have not been verified live. The Codex task history endpoints are undocumented and may change. If controls are missing, use **Workflow → More → Diagnostics → Copy layout report**; for missing metadata, use **Copy model report**.
+
+## Changes in 0.4.11 — sidebar navigation
+
+- Capture modified gestures at pointer/mouse press and release, ahead of the application's own navigation handlers. Open once on matched release, suppress compatibility click/auxclick, and cancel on release away from the target. Normal clicks remain native.
+- Recognize legacy and newer app-shell sidebar wrappers, both `data-testid` and `data-test-id`, URL-bearing custom rows, project and conversation rows with explicit typed IDs, SVG/label descendants, and recognizable global navigation controls (New Chat, Codex, Projects, Work, Images, Apps, Plugins, Library, Space, GPTs, Atlas and Tasks). Explicit safe URLs take priority, retaining path, query and fragment. Known URL-less controls use fallback landing routes; these routes and the user's authenticated layout have not been verified live. Actual project links and explicit project IDs retain the project destination. Unknown URL-less buttons are left native rather than guessed. Menus, expanders, account actions, new-project dialogs, search dialogs, downloads and unrelated message controls are not converted to navigation. External links retain native browser behavior.
+- **Workflow → More → Diagnostics → Copy sidebar report** records recent modified-click recognition, event stage, structural attribute names and opening outcome. No page text, account identifiers, conversation IDs or actual URLs are included. No prompt submission or new permissions.
+- Existing settings, stored marks and extension ID are unchanged. Offline verification: 59 Node tests and 62 PASS checks across 12 Chromium fixture suites. See `tests/sidebar_navigation_test.py` for the new regression coverage.
+
+## Changes in 0.4.10 — reliable bookmark and resume navigation
+
+- **Ask in new session removed.** No selection popup, composer insertion, prompt submission, or autosend setting remains in the extension. Old prompt jobs are rejected and purged; native Ask ChatGPT and modified-click sidebar/branch navigation are unchanged.
+- Bookmark and resume navigation now aligns the actual prompt/final answer or exact saved Markdown heading inside the identified conversation scroller. It re-resolves the target after remounts and checks the target's viewport position over multiple layout cycles before closing the popup and highlighting the result. It corrects delayed native scrolling and remeasurement. Native hidden copies and virtual spacer rows are excluded. Resolved targets are temporarily revealed without losing their stored marks.
+- Unloaded targets use saved exact wrapper hints, the relative-position hint, alternating nearby probes, edge loading, then an overlapping bidirectional sweep. Search is bounded and cancellable, not a guarantee of locating arbitrary unloaded history. Missing/changed IDs or headings never trigger a text-based approximation. On failure the extension attempts to restore the previous reading position and reveal state; cancellation by manual interaction stops the search without moving the user again.
+- Existing bookmarks, resume flags, notes, resolution marks, extension ID and permissions are preserved. **Workflow → More → Diagnostics → Copy navigation report** includes anonymous status, probe counts, position checks, and whether the original reading position was restored. No chat contents, message IDs, or tokens. Live authenticated Zen integration remains unverified.
+- Verification: 59 Node tests and 58 PASS checks across 11 offline Chromium fixture suites, including four new navigation regression checks.
+
+## Changes in 0.4.9 — broader new-tab navigation and selected-text handoff
+
+- Cmd/Ctrl-click and middle-click now cover recognized navigation destinations beyond chat links, including Codex, Work, Projects, GPTs, Library/Space, and other explicit same-origin sidebar page URLs. Shift opens in the foreground. URL-less global New Chat and identifiable Codex controls have safe known destinations. Unknown URL-less buttons, project creation/expansion controls, nested action menus, authentication/API/action paths and external links retain their native behavior. No arbitrary guessing of a project or Work URL.
+- Modified click on **Branch in new chat** or **Branch in new Work** opens a separate tab with the original conversation and attempts the same native branch command at the exact identified message. The original tab stays in place. The existing bookmark search locates virtualized turns; the native More menu and matching branch option must be identifiable and unique. It never fabricates a conversation ID or calls an undocumented branch mutation endpoint. If it cannot verify the target/menu, it stops and displays a manual-completion message in the new tab. If the site opens a third tab or a confirmation/setup dialog, that native behavior remains; the intermediate tab may remain open. Tree tracking is still limited to recognizable conversation URLs. Normal clicks still use the native branch action.
+- (Historical, removed in 0.4.10.) Select text in a conversation to see **Ask in new session** alongside the native Ask ChatGPT toolbar; if no identifiable native toolbar is available, the button appears near the selection. It opens a fresh ordinary chat and inserts the selected plain text into its empty composer, without inherited conversation context, project files, or attachments. Normal click opens the new tab in the foreground. Cmd/Ctrl or middle-click opens an unsent background draft; adding Shift requests the foreground. The selection must be nonempty and at most 50,000 characters. Text is passed through one-time, tab-bound extension session storage, not in the URL or durable storage. Pending handoffs expire after two minutes and are consumed once; expired records are purged on subsequent handoff creation or tab-closure handling. The new tab preserves the Firefox container.
+- (Historical, removed in 0.4.10.) **Automatically send selected text** in the extension toolbar settings is **off by default**. When enabled, a foreground Ask in new session action explicitly authorizes a single attempt to click the native Send button after the exact draft has been inserted and verified. Background drafts are never autosent. No automatic send on text selection, reload, normal chat navigation, bookmark/resume actions, or any unrelated click. A nonempty composer, changed URL, user interaction, unexpected editor or unverified send control causes the operation to stop or leave an unsent draft. A failed insertion offers a local copy fallback. No retry of sends or native branch actions; a successful click is not independent verification that the server accepted the prompt. Some page variants may need manual copy/send or branch completion.
+- Existing settings, marks, extension ID and permissions are preserved. Offline tests cover navigation, native menu pointer events, selected-text toolbar placement, one-time delivery, default draft behavior, opt-in sending, literal multiline text, nonempty composer protection and exact Chat/Work branch replay. Authenticated Firefox/Zen behavior remains untested.
+
+## Changes in 0.4.8 — heading resume points and pre-response disclosures
+
+- The flag on an identifiable assistant Markdown heading sets the conversation's single resume point to that section. The dropdown displays the heading text and navigation seeks the exact message and heading identity, including unloaded messages. Heading flags work independently of section completion. Empty headings can be flagged but cannot be collapsed as sections. Renamed or regenerated headings may no longer match; the extension reports this instead of jumping to an unrelated heading.
+- Resolving a containing message (including paired or range resolution), completing a flagged section, or completing one of its parent sections clears the flag. Completing unrelated sections leaves it alone. Completion and resume clearing are serialized in the background and written together; next-action notes and bookmarks are preserved. Setting flags on already resolved messages or completed sections is disabled. Previously saved message-level resume records remain compatible.
+- The existing `collapseAnalyzed` preference now applies to identifiable pre-response disclosures, including analysis errors, active execution, paused analysis, and other native tool/reasoning disclosures with verifiable local panels. Unknown labels can be recognized structurally instead of through a fixed English list. Controls inside the rendered answer, after the first identifiable final answer, in the composer, menus, forms, or with unsafe/unknown targets are excluded. Native controls are toggled only once per mount; manual reopening is respected. Unrecognized markup or disclosures without verifiable state may remain open. No generation requests or new permissions.
+- Install over 0.4.7 and refresh ChatGPT. Live authenticated Firefox/Zen validation is still outstanding.
+
+## Changes in 0.4.7 — resume points, next-action notes and disclosure defaults
+
+- Click the flag beside a message's bookmark to set the conversation's single resume point. Setting another flag replaces it; clicking the active flag or the clear control in Workflow removes it. Click the saved message preview in Workflow to return there. Resolved targets are temporarily revealed without changing their marks. Unloaded messages use the existing bounded, cancellable bookmark search; inaccessible or regenerated messages may require loading the original branch.
+- Write a private note using **Workflow → Next action → Add next action** (or Edit). Save explicitly; saving an empty note clears it. Notes and resume points persist locally, survive reloads and synchronize between tabs in the same browser profile. Notes are plain text (up to 2,000 characters); they are not sent to ChatGPT, inserted into its composer, or transmitted elsewhere. They are not encrypted separately. Uncommitted edits survive closing the dropdown in the same conversation but not navigation to another conversation or reload. Concurrent note edits detect stale versions and preserve the draft rather than silently overwriting the saved note.
+- The existing collapse setting now also recognizes English **Analysis paused** execution disclosures. Only identifiable native disclosures are toggled once per mount; manually reopened blocks stay open. Ordinary answer content and form-associated controls remain excluded.
+- Clicking anywhere outside the Workflow popup on the page closes it without consuming the original click. Synthetic disclosure toggles do not dismiss it. An ongoing navigation search is cancelled on dismissal. The resume point/next-action controls have an independent setting, enabled by default.
+- All existing settings, marks, permissions and extension ID remain unchanged. No new network requests, generation actions or dashboard. Verification: 53 Node tests and 46 PASS checks across nine offline Chromium fixture suites. Actual authenticated Firefox/Zen integration is not tested here.
+
+## Changes in 0.4.6 — independent metadata pills
+
+- Model, reasoning effort and date/time have separate rounded outlines, with the existing 14px semibold theme-aware text and 6px gaps. They wrap on narrow rows. A user prompt still has only a time pill. The metadata lookup, native toolbar placement and local-time format are unchanged. Disabling timestamps leaves the model and effort pills; disabling model labels leaves only timestamps.
+- No prompt submission feature. The v0.4.5 packaged source was reviewed: the history reader uses GET requests; the cleanup module uses allowlisted reads and user-confirmed chat PATCH/file DELETE requests. It does not issue message-generation POST requests. The existing native Analyzed disclosure automation now also skips all form-associated controls, including buttons associated with forms outside their ancestors. This is a source-code review and offline test, not a recording of actual live browser behavior.
+- Same extension ID, permissions, stored marks and settings. Tests verify the three independent pills, rounded borders, theme colors, native/fallback placement, local timezone, missing metadata, settings toggles, collapsed exchanges, remounts, rejecting generation POST requests and avoiding form submission during automated collapse. Live authenticated Zen testing remains outstanding.
+
+## Changes in 0.4.5 — message timestamps
+
+- User prompts display a right-aligned date/time badge below the message. Assistant responses append the timestamp to their existing model/effort badge (or show a timestamp-only badge if model labels are disabled).
+- The format is `27 Nov 2026 · 14:11:05`, using the browser's local timezone, 24-hour clock and seconds. Hover to see the full local time and UTC timestamp. The value is the server-reported message `create_time`, not the completion time of a generation, duration, or chat last-modified time.
+- Both historical and newly created messages are supported when their exact message IDs and valid creation timestamps are available in the current conversation history. Unknown timestamps are omitted. Ambiguous matches or tool-only nodes do not contribute timestamps. The existing read-only authenticated history reader is reused; there are no new endpoints, permissions, stored timestamps or external services. Prompt IDs can also trigger its existing bounded, throttled refresh mechanism.
+- **Message timestamps** is independently configurable in the extension's toolbar popup, enabled by default. Resolved groups hide timestamps; restoring or navigating to a message reveals its timestamp when available. The model diagnostics report includes timestamp match counts, not actual dates or IDs.
+- Existing extension ID, storage keys and settings are preserved. Offline verification: 50 Node tests and 42 browser fixture checks (including new timestamps, missing values, timezone offsets, independent toggles, remounts and restoration). Live authenticated Zen testing remains outstanding. The history schema is undocumented and may change.
+
+## Changes in 0.4.4 — bordered labels and automatic execution collapse
+
+- Model and reasoning labels retain their 14px semibold text, full opacity and theme-aware color. They now have a compact rounded outline and subtle background in both native-row and fallback placement. The fallback uses a content-width badge instead of a full-width separator.
+- **Collapse Analyzed blocks** is enabled by default and independently configurable in the browser extension popup. Recognized, open, completed execution disclosures are closed via their native controls, including ones mounted during a response. Ordinary answer code blocks, user content and broader thinking summaries are unaffected.
+- Open state must be identifiable through native details, ARIA, disclosure state, or a recognizable code panel. The feature targets English Analyzed/Analysed labels. Unknown controls are skipped. Each mounted disclosure is handled at most once; a manual reopening is respected while that control remains mounted. Reloads or virtual remounts can apply the default again. Hidden/background tabs are skipped until visible. No new permissions, API requests or message-data changes.
+- Offline fixtures cover outline geometry, completed-vs-running blocks, several disclosure structures, manual reopening, new and reused DOM nodes, disabled settings, and exclusion of unrelated controls. Live authenticated Zen validation remains outstanding.
+
+## Changes in 0.4.3 — readable model labels
+
+- Model and reasoning labels use 14px semibold text, full opacity and the site's primary text color where available. The native action-row label has a thin vertical separator; the fallback footer has a horizontal divider and spacing above it.
+- Recognizes plain, trailing horizontal icon-only action strips as well as labelled groups. Vertical/reversed/grid toolbars are not used for inline placement. When the toolbar is ambiguous, the divided footer is retained. No native toolbar styles, metadata retrieval, permissions or storage have changed.
+- Offline browser fixtures cover right-of-buttons geometry, full-opacity styling, primary text color, narrow wrapping, and fallback separation. Live Zen placement remains unverified.
+
+## Changes in 0.4.2 — model attribution compatibility, native action labels and diagnostics
+
+- Labels now appear beside the native Copy, Share and More buttons at the bottom of assistant responses, using message-owned action strips (including known icon-only groups). If no strip can be identified safely, the label appears in a small footer below the response instead. The original Workflow controls stay in their existing location. Labels are hidden in resolved groups and removed/reinserted when native controls remount.
+
+- Attribution uses Firefox's page-context fetch when available, the singular conversation history route first, and current routing/account headers. An exact-path read-only response can omit a redundant conversation ID; explicit conflicting IDs are rejected. This reader is separate from bulk cleanup; its stricter deletion checks are unchanged.
+- Recognizes DIL source, selection, search-unit and mapping-node IDs. The final visible answer is preferred over explicitly identified internal reasoning/tool nodes in a composite unit; conflicting or incomplete matches remain unknown. Effort may be inherited from explicit metadata on the same exchange only when all available effort values agree. The label tooltip identifies this source.
+- **Workflow → More → Diagnostics → Copy model report** copies only the lookup stage, HTTP status, route type, schema flags, attribute counts and match totals. No conversation text, tokens, cookie values, actual IDs or raw responses. Hover an unknown label to see its lookup failure or match status.
+- Same extension ID, settings and permissions. No new mutation requests. The authenticated page and server response remain unavailable for live testing; this version addresses plausible compatibility failures, not a confirmed diagnosis of the user's account.
+
+## Changes in 0.4.1 — per-message model and reasoning labels
+
+- Each assistant response has a small label (originally in its Workflow action bar; moved to the native bottom actions in 0.4.2). User messages and collapsed resolved groups do not receive visible model labels. The popup has an independent **Model and reasoning labels** setting (enabled by default).
+- Model attribution prefers the message's `resolved_model_slug` over `model_slug`. When those fields are unavailable, a unique `data-message-model-slug` page attribute is used. Hover for the exact raw slugs, requested/default models where available, effort value and source. Selected/requested model is never substituted for the reported model. These are web-app-reported fields, not independent verification of backend compute.
+- Effort uses the message's `thinking_effort` or explicit `reasoning_effort`/`reasoning.effort`. GPT-6-family and GPT-5.6 thinking modes display standard/extended/max as Medium/High/Extra High; unfamiliar modes retain the reported value. Missing fields are labeled unknown, not inferred from response time, text, or the current picker. Older messages without metadata cannot be fully reconstructed. The extension does not intercept outgoing generation requests.
+- When a saved conversation is visible, the extension reads its history via the existing same-origin authenticated GET helper and keeps only model metadata indexed by exact assistant message ID in tab memory. It does not retain message text, send telemetry, persist access tokens, or use extra extension permissions. Unopened/background tabs do not initiate scans. New assistant IDs trigger a throttled refresh (minimum eight seconds between attempts; bounded retries for unseen messages). Rate limiting or other errors stop automatic requests for that visit. **Workflow → More → Refresh model labels** retries manually, respecting a cooldown. The metadata map is discarded on route changes or disabling the feature. No automatic mutations are added.
+- These undocumented history endpoints and DOM attributes may change; the extension falls back to page attributes or unknown labels if unavailable. New messages may need time to appear in history. Very long generations may need a manual refresh. The included offline fixture tests historical and new answers, actual-vs-requested field priority, both layouts, remounts, resolved groups, independent settings, and read-only requests. Real authenticated Zen/Firefox validation is outstanding.
+
+## Changes in 0.4.0 — session bookmarks and compact dropdown
+
+- Click the bookmark icon next to Resolve / Start range on any identifiable user or assistant message. Click again to remove it. The icon fills when saved.
+- Open Workflow to see only the current conversation's bookmarks, newest saved first, labeled by short text excerpts. Click a label to jump and highlight the message; click × to remove its bookmark. Bookmarks persist across reloads and synchronize across tabs in the same browser profile. No external services, API requests or additional permissions are used.
+- Already-resolved targets are temporarily revealed without removing the resolved mark or exposing other resolved messages. Use Collapse resolved to hide the target again. Jumping to another bookmark also clears that temporary reveal.
+- If the target isn't mounted, the navigator tries a stable wrapper anchor or saved scroll position, then searches overlapping viewports. It verifies exact message identity, never just matching text. The search is limited to roughly 25 seconds and can be cancelled using Cancel, Escape or scrolling the chat. A deeply unloaded, deleted or regenerated message or different response branch may not be reachable; load more history or return to the original branch and retry.
+- The main dropdown shows bookmarks and relevant quick reveal controls only. Branch management, destructive clear-mark actions, Bulk cleanup and diagnostics are under More. The launcher no longer lists counts. The bookmark feature can be disabled independently from message resolution in the toolbar popup.
+
+## Changes in 0.3.0 — bulk cleanup by date
+
+Open **Workflow → More → Bulk cleanup** on ChatGPT. Select a cutoff date (exclusive local midnight), choose creation date or last activity, then Scan. Active and optionally archived history are paginated; no deletion happens during scan. Review candidates, select all matching chats or individual records, review the frozen batch and type `DELETE N` to confirm. The queue runs sequentially, can be stopped between requests and reports confirmed, skipped, unconfirmed and unattempted records. Refresh ChatGPT after completion; rescan before continuing. The current conversation is protected, but other open tabs are not. Default date basis is last activity, so an old chat with recent activity is not selected unless you explicitly choose creation date.
+
+### Mandatory project protection
+
+- All project chats are excluded. The scan first paginates the owned/shared project index and each returned project's conversations, then excludes those IDs from ordinary history. Explicit project references (`project_id`, project gizmo IDs, project template IDs, etc.) also protect a row even if it is absent from the index. Custom GPT, pinned, starred, read-only, locked and unknown-membership chats are also excluded. Missing project association is not treated as non-project membership: ordinary chats must explicitly report `gizmo_id: null` and no conflicting association. There is no override.
+- The project index is checked again before the reviewed deletion batch; individual conversation metadata is checked immediately before each mutation. Chats moved into projects, renamed or changed since preview are skipped. Malformed or incomplete project inventory blocks cleanup. This is conservative protection based on server-returned metadata, not a documented transactional guarantee; avoid moving chats between projects while the queue runs. The endpoints are internal and can change or omit records. Do not use the native Delete all chats control if you want to preserve projects.
+
+### Files / attachments
+
+- Saved files are separate from conversations. Chat deletion does not automatically remove separately saved Library/Space copies. Choose **Saved files (Library / Space)** for a separate date-filtered scan, using the later known upload/save date. The project inventory excludes known direct project file IDs; missing project file inventory blocks file cleanup. Shared/trashed items and directories are skipped. Select individual files only (no Select all), then confirm moving them to Trash. File metadata and direct project-file exclusions are refreshed before the batch. The extension cannot prove whether another retained chat or project references a selected file, or enumerate every attachment in every chat. Review carefully: deleting Library files can also affect projects that use them. Do not select a file unless you know it is no longer needed. Use native Library/Space → Settings → Trash → Delete forever for the selected files. Do not empty unrelated Trash items. This feature does not automatically hard-delete attachments or delete project sources.
+- Chat deletion cannot be undone. OpenAI normally schedules server-side removal within 30 days, subject to legal/security and de-identification exceptions. See https://help.openai.com/en/articles/8809935-deleting-and-archiving-chats-in-chatgpt and https://help.openai.com/en/articles/8983778-how-chatgpt-retains-files-and-chats and https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt .
+
+### Technical notes
+
+Cleanup is opt-in and uses same-origin, undocumented ChatGPT web endpoints, not the public OpenAI API. The existing authenticated session token is held in memory, sent only to ChatGPT in request headers and never saved/logged. No new extension permissions. Cleanup scans and results are kept in memory; an explicit report download includes reviewed record names/IDs and outcomes. No background scan, scheduled deletion or automatic retry of destructive requests. If a mutation times out or lacks an explicit success response, stop and rescan; it may already have taken effect. The project checks rely on current response shapes, which have not been validated against a live account here. The included mocked tests do not perform actual deletions.
+
+## Changes in 0.2.3
+
+- Collapse and merge complete resolved exchanges by their explicit turn ownership rather than body-sibling adjacency. Include current `data-measured-turn` containers, nested control wrappers and height reservations. The first resolved exchange keeps one group header; subsequent resolved exchanges collapse completely.
+- Keep unknown/unloaded turns as boundaries. Partial resolution hides only the identified message envelope; unknown detached controls outside a partially resolved exchange may remain visible. Do not hide the surrounding timeline, composer or native header.
+- Select the current visible timeline, not a hidden duplicate during navigation. No changes to add-on ID, permissions, section identities or resolution storage keys. Existing marks are retained.
+- **Workflow → More → Diagnostics → Copy layout report** provides a bounded structural diagnostic. It contains tag/attribute names, layout metrics, roles, adjacency and collapse state, not message contents, attribute values with IDs, titles, or URLs. The report is generated only on click, never transmitted or saved; a selectable text field appears if copying is unavailable.
+
+The new synthetic measured-turn fixture reproduces the failure with 0.2.2 and passes with 0.2.3. It is based on publicly documented signed-in DOM structures, not the user's actual browser DOM. See the references below. Actual Zen integration still requires live verification.
+
+## Changes in 0.2.2
+
+Resolved ranges now collapse whole visual message envelopes, including recognized action toolbars, selection chips, reasoning summaries and empty exchange wrappers. The summary reads “N resolved messages”. Prompt/response pairing is enabled by default; Shift-click overrides it for an individual message or exact range. No message-ID, storage-key or permission changes. Previously saved marks are not expanded retroactively.
+
+The 0.2.1 launcher layout (72px below the top, 16px from the right, downward-opening scrollable panel) is retained.
+
+## Install for testing
+
+1. Open `about:debugging#/runtime/this-firefox` in Firefox or Zen.
+2. Click **Load Temporary Add-on** and select `chatgpt-workflow-0.4.3.xpi`. Alternatively extract the source ZIP and select its `manifest.json` directly.
+3. Reload any already-open `https://chatgpt.com` tabs.
+4. Verify that **ChatGPT Workflow** appears under Temporary Extensions. The extension attempts to open an installation confirmation tab and adds an ON badge to its toolbar icon.
+5. On ChatGPT, open a conversation and look for Workflow in the upper-right corner, just below the native chat header, or click the extension icon and check the diagnostics. The popup distinguishes the background process, the page script, and the count of recognized messages.
+
+## Updating an existing installation
+
+Install `chatgpt-workflow-0.4.12.xpi` over the existing installation (do not uninstall it first), then refresh ChatGPT. The add-on ID `chatgpt-workflow@local.tools`, permissions and existing storage keys are unchanged. If you previously had to restart Zen after installation, the same may be necessary for the update. This package remains unsigned.
+
+## Installation troubleshooting
+
+- If it is absent from Temporary Extensions, the browser has not installed it. Extract the source ZIP and select `manifest.json` directly. If that still fails, open the Browser Console (Cmd+Shift+J on macOS, Ctrl+Shift+J on other platforms), clear it, retry, and look for `addons.xpi`, `WebExtensions`, `manifest` or `[CGW]` errors. Share the error and the version from `about:support`.
+- If it appears but the page script is not responding, reload a normal (not private) ChatGPT tab and check site permissions.
+- If the page script is active but recognizes zero messages in a populated chat, the DOM adapter may need updating.
+- This version uses Manifest V2 to simplify host permission behavior, retains the same add-on ID and requires Firefox 115 or newer (the introduction of `storage.session`). It remains unsigned. It has not been loaded in a real Firefox/Zen runtime here.
+
+Temporary installation ends when the browser restarts. Firefox requires Mozilla signing for ordinary permanent installation. This archive is not signed or published. A permanent private build can be submitted to Mozilla Add-ons as an unlisted/self-distributed extension; see https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/ . Do not disable browser security checks to install it.
+
+## Use
+
+### New tabs
+
+- Cmd-click (macOS), Ctrl-click, or middle-click a conversation or recognized sidebar navigation link/control. It opens in a background tab; Shift plus the gesture opens it in the foreground.
+- Normal clicks remain unchanged. External links and nested menu buttons are not intercepted.
+- Project/GPT URLs are retained when the actual link exposes them. A URL-less generic New Chat button uses `https://chatgpt.com/`; project-specific behavior without a URL cannot safely be reconstructed.
+- New tabs retain the originating Firefox container. Ordinary newly opened tabs use an opener relationship, but are not recorded as conversation branches.
+
+### Resolve troubleshooting messages
+
+- Each supported user/assistant turn has **Resolve** and **Start range** controls. By default, Resolve includes the adjacent user prompt and assistant answer when both are identifiable and loaded. Shift-click Resolve to resolve only the selected turn. Disable **Resolve prompt and response together** in the extension popup if you prefer individual resolution. Unloaded, unidentified, or visibly nonadjacent turns are not automatically paired.
+- To collapse a sequence, click **Start range** on its first message and **Resolve to here** on its last (either order works). With pairing enabled, the selection expands to include associated prompts/responses at the range boundaries. Shift-click **Resolve to here** for the exact selected loaded range.
+- Adjacent resolved, currently loaded turns collapse into one compact placeholder, “N resolved messages”. Recognized native message adornments and empty exchange wrappers are hidden too. **Restore** on the placeholder removes those resolved marks and restores the entire displayed group. Old saved marks continue to work as before; they are not retroactively paired.
+- The **Workflow** panel (upper-right) displays a compact resolved count when relevant. **Show resolved** temporarily reveals all loaded resolved turns, while **More → Restore all** permanently clears the local marks for that conversation, including unloaded turns.
+- Marks are stored by conversation ID and message identity; reloading or remounting messages reapplies them. Another tab viewing the same conversation receives storage updates.
+- This only changes the UI. The actual messages, conversation context, generated outputs, and site data remain intact. It does not reduce model context or token usage. It does not copy resolved marks into a newly branched conversation.
+- Ranges contain **currently mounted, identifiable turns only**. If an endpoint has unloaded, range selection is rejected. If a virtualized list has gaps, unloaded intermediate turns cannot be marked automatically; load and resolve them separately. Group restore also affects only the displayed group; use Restore all to clear unloaded marks. The extension does not derive message identity from a DOM ordinal or message text. Existing site-provided search-unit keys are retained for compatibility; some ChatGPT builds use position-derived search-unit keys that can change after history loads. That identity limitation is not changed by 0.2.3.
+
+### Complete individual sections (introduced in 0.2.0)
+
+- Click **Complete** next to a rendered heading in an assistant message. The heading remains visible with a Done badge/button and its body collapses up to the next heading of the same or higher level in that Markdown content block. This includes paragraphs, code blocks, lists, tables, and subordinate headings. Content above the heading and the next peer section stay visible.
+- Click **Done · Expand** to review a completed section without removing its mark; click **Done · Collapse** to hide it again. Click **Reopen** to remove the completion mark and show the section again. Expanding a completed parent does not remove completion marks from its child sections.
+- The Workflow panel includes **Show completed** / **Collapse completed**, a compact count of completed sections, and **More → Clear completion marks** (only for the current conversation, including unloaded sections). Completion and whole-message resolution are independent and can be enabled independently in the extension popup. A resolved message must be shown or restored before accessing the sections inside it.
+- Completion marks persist across reloads and message remounts and synchronize with other open tabs of the same chat. Temporary expansion is per-tab and resets on navigation/reload. Storage uses a separate `cgw:completed:<conversation ID>` key containing deterministic hashes of message identity and heading outline (including duplicate occurrence); it does not store heading text or bodies. Hashes are identifiers, not encryption. Editing a heading or changing its message identity/outline may leave an unmatched stored mark; clear marks from the panel if necessary. Identically named duplicate headings are distinguished by occurrence, so inserting/reordering identical headings can shift their identities.
+- Supported sections are semantic HTML `h1`–`h6` headings within recognized assistant Markdown/prose containers or identifiable assistant content units. Plain bold lines and headings inside quotes, code, tables or lists are not treated as section boundaries. The last heading in a content block includes trailing text in that block. Separate Markdown blocks are treated separately. Empty headings and sections containing unwrapped non-whitespace text that cannot safely be collapsed without altering React-owned DOM are skipped. Site layout changes may require adapter fixes.
+- Completion is cosmetic and does not change ChatGPT's messages or model context.
+
+### Conversation branches
+
+- Use ChatGPT's native message menu **More actions → Branch in new chat**. The extension observes this action, remembers the parent conversation and optional message identity, and correlates the resulting conversation URL in the source tab or a recently opened related tab. It does not scrape the sidebar or use ChatGPT private APIs.
+- A native branch opened in another tab is attached to its original chat when both tabs share a window and container. If ChatGPT replaces the source tab, **Keep original chat open** (on by default) reopens the parent in the background and requests attachment of the branch.
+- Workflow → More shows a persistent indented tree for the current conversation family. Click an entry to focus an existing matching tab or open it. Cmd/Ctrl/middle-click opens a new background tab. Paste a parent chat URL to link an older or missed branch, or use **Unlink parent** to correct a relationship. Cycles are rejected.
+- **Group open tabs** requests tab ancestry for known parent/child pairs currently open in the same window and Firefox container; it does not open every conversation. Pinned tabs are skipped.
+- Browser `openerTabId` is used for tab ancestry. If Tree Style Tab is installed, the optional integration also requests its documented `attach`/`detach` operations. Whether those relationships are visually nested depends on the browser/tab manager and its configuration. Zen's native sidebar may not render tree ancestry. The in-page tree is independent of the sidebar and works without Tree Style Tab.
+- Branch discovery is best-effort: English labels/known test IDs, and a 45-second correlation window. If the site delays creating a conversation URL, opens an uncorrelatable tab, changes its markup, or the user navigates concurrently, tracking can miss or misidentify a branch. There is no authoritative branch-history API in use. Existing branches aren't inferred from their titles or incomplete message lists; manually link them. No direct branch API requests are made. Modified clicks can replay the native action as described in 0.4.9.
+
+## Local data and permissions
+
+- `https://chatgpt.com/*` — access to ChatGPT's DOM and tab URLs. No access to other websites through content scripts.
+- `storage` — local settings, conversation/message IDs, hashed section identities, conversation URLs/titles, branch edges; in-memory browser-session storage for recent branch/navigation correlation. Bookmarks and resume points additionally store short local text previews (up to 120 characters), stable IDs and approximate position hints; full message bodies are not saved. Next-action notes are explicitly saved plain text (up to 2,000 characters) in the per-chat workpoint record.
+- `webNavigation` — correlate native branch creation with browser navigation events. Only relevant ChatGPT navigation targets are retained temporarily; Firefox can deliver creation events for other URLs before the code filters them.
+- `cookies` — needed by Firefox's Tabs API to read and preserve the opaque `cookieStoreId` when opening tabs. The extension never invokes `browser.cookies` or reads cookie values.
+- Optional local communication with the installed Tree Style Tab extension contains browser tab IDs and attachment commands only.
+- No analytics, third-party servers, or cloud sync. The selected-text handoff and autosend feature has been removed; there is no composer insertion or submission path. Message resolution, bookmarks and branch tracking do not use private APIs. The opt-in bulk cleanup and optional model labels use same-origin internal web API requests only as described above. Private browsing is disabled. Local data is shared across ChatGPT tabs in this browser profile by conversation ID, not synchronized across devices. Removing the extension normally removes its local storage; disabling features preserves existing marks and relationships. Restore all and Unlink parent can modify current-chat data.
+
+## Compatibility and maintenance
+
+This is a local development build, not a verified production release. The DOM adapter targets both the older `data-turn` / `data-message-id` layout and the newer `data-turn-key` / `data-content-search-unit-key` layout. Some account variants, translated labels, Work sessions, or future UI changes may not match. Messages without stable IDs are skipped. React may remount nodes; the MutationObserver reinstalls controls and reapplies marks. The envelope adapter uses explicit exchange and measured-turn ownership where available, and known marker structures and recognizable English message-control labels elsewhere. Unknown siblings outside identified exchanges and visible virtualization gaps remain boundaries to avoid hiding unrelated UI or pairing unrelated messages. If a new layout has unrecognized controls or externally reserved heights, some may remain visible. If virtualization provides no observable gap at all, DOM adjacency alone cannot guarantee conversational adjacency.
+
+`src/dom.js` holds selectors and identity extraction. `src/content.js` controls clicks, message rendering and the tree panel. `src/background.js` serializes writes, tracks branches, and manages tabs. `src/handoff.js` implements native branch replay only. `src/core.js` implements pure URL, range, state and graph logic. No transpilation or bundler is required.
+
+## Tests
+
+From the extracted directory:
+
+```sh
+node --test tests/*.test.js
+# Optional, with Python Playwright and Chromium installed:
+python tests/dom_test.py
+python tests/cleanup_ui_test.py
+python tests/bookmark_test.py
+python tests/model_labels_test.py
+python tests/model_labels_compat_test.py
+python tests/model_placement_test.py
+python tests/analysis_collapse_test.py
+python tests/message_times_test.py
+python tests/workpoint_test.py
+python tests/handoff_test.py
+python tests/navigation_regression_test.py
+python tests/sidebar_navigation_test.py
+python tests/surfaces_test.py
+python tests/message_count_test.py
+```
+
+The Node suite exercises URL safety, ranges, resolution persistence, section identity and completion storage, graph/cycle logic, concurrent writes, native branch correlation in new/same tabs, an event-order race, manual linking and same-container grouping using mocked browser APIs. The optional Chromium test uses an isolated about:blank HTML fixture, a test-only URL getter and mocked extension APIs. It checks both DOM layouts, Cmd/Ctrl/middle-click, native action preservation, range collapse, temporary reveal, remount, simulated SPA URL change, group restore, branch action, tree navigation and disabling controls. Section fixtures cover code, prose, tables, sibling and nested heading boundaries, independent nested completion, duplicate headings, both supported message layouts, temporary expansion, remounting, conversation changes, unrelated heading insertion, cross-tab storage updates, and independently disabling/clearing completion marks. Additional tests cover 14 existing resolved marks, nested shared exchange wrappers, selection chips, reasoning and action bars, empty vertical spacing, detached sibling controls, automatic pairing, modifier override, settings, and barriers from virtual spacers/unidentified turns. New measured-turn tests include unlabeled native controls, detached action strips inside height-measured containers, hidden duplicate timelines, partial resolution, unloaded measured rows and a privacy-filtered layout report. Cleanup tests cover date cutoffs, pagination, project/unknown exclusion, shared projects, changed membership, unavailable inventory, exact reviewed IDs, file project exclusion, account switching, cancellation, rate limits and explicit confirmation. The separate offline cleanup UI fixture checks the date-filtered scan, selection and typed confirmation, a newly moved project chat, and independent file soft-deletion. No real ChatGPT account or real Firefox/Zen extension runtime was tested. The bookmark fixtures exercise independent settings, local previews, per-chat storage, resolved-target reveal, virtual remounting, bounded failure, cancellation, and the compact panel. Before relying on it, smoke-test the features in your own browser.
+
+## References
+
+- Firefox tab creation and opener relationships: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/create
+- Firefox tab updates: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/update
+- Navigation target events: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/webNavigation/onCreatedNavigationTarget
+- Tree Style Tab API: https://github.com/piroor/treestyletab/wiki/API-for-other-addons
+- ChatGPT native branching: https://help.openai.com/en/articles/6825453-chatgpt-release-notes
+- New layout report (September 2026): https://github.com/steipete/oracle/issues/517
+- Older DOM structure reference: https://github.com/sevenevesai/capsula/blob/main/docs/chatgpt-dom-structure.md
+- Temporary add-on install: https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/
+
+- Current measured-turn structure: https://github.com/JoonJ14/ai-conversation-navigator/blob/main/DOM-REFERENCE.md
+- Signed-in DOM reference fixture: https://github.com/rashidazarang/chatgpt-chat-exporter/blob/master/test/fixtures/chatgpt-signed-in-2026.html
+
+- Project listing and per-project pagination (third-party reverse-engineering reference): https://github.com/brianjlacy/export-chatgpt/blob/main/_docs/PROJECTS_FILES_RESEARCH.md
+- Project membership metadata: https://github.com/ericblue/memspan/tree/main/export-chatgpt-conversations
+- Conversation deletion request reference: https://github.com/arush-sal/bulk-delete-chatgpt-conversations
+- File deletion request reference: https://community.openai.com/t/unable-to-delete-a-specific-file-from-space-delete-batch-returns-409/1411257

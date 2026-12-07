@@ -1,0 +1,6 @@
+:root { color-scheme: light dark; font: 13px/1.4 system-ui,sans-serif; color:CanvasText; background:Canvas; }
+body { width:295px; margin:0; padding:15px; } h1 { margin:0; font-size:17px; } p { margin:4px 0 12px; opacity:.7; } label { display:flex; gap:9px; padding:9px 0; border-top:1px solid color-mix(in srgb,CanvasText 14%,transparent); cursor:pointer; } input { margin:3px 0 0; flex:none; } small { display:block; font-size:11px; opacity:.72; margin-top:2px; } .foot { border-top:1px solid color-mix(in srgb,CanvasText 14%,transparent); padding-top:9px; font-size:11px; margin-bottom:0; } #status { min-height:16px; margin:3px 0; }
+
+#diagnostics { opacity:1; border:1px solid color-mix(in srgb,CanvasText 25%,transparent); border-radius:7px; padding:9px; overflow-wrap:anywhere; }
+body.welcome { width:min(440px,calc(100vw - 40px)); margin:36px auto; }
+button#recheck { font:inherit; cursor:pointer; }

@@ -1,0 +1,131 @@
+/* Only extension-owned attributes are styled. No global layout overrides. */
+[data-cgw-bar] {
+  box-sizing: border-box !important; display: flex !important;
+  justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px;
+  width: 100%; min-height: 22px; padding: 2px 0;
+  font: 11px/1.3 system-ui, sans-serif !important; color: inherit;
+  opacity: .65; transition: opacity .12s;
+}
+[data-cgw-turn]:hover > [data-cgw-bar], [data-cgw-bar]:focus-within,
+[data-cgw-start] > [data-cgw-bar], [data-cgw-collapsed="head"] > [data-cgw-bar] { opacity: 1; }
+[data-cgw-bar] button {
+  appearance: none; border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-radius: 6px; padding: 3px 8px; background: transparent; color: inherit;
+  font: inherit; cursor: pointer; line-height: 1.4; white-space: nowrap;
+}
+[data-cgw-bar] button:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+[data-cgw-bar] button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+[data-cgw-bar] button:disabled { opacity: .5; cursor: wait; }
+[data-cgw-start] > [data-cgw-bar] { outline: 1px dashed #60a5fa; border-radius: 5px; }
+[data-cgw-collapsed="head"] {
+  display: block !important; content-visibility: visible !important;
+  min-height: 0 !important; height: auto !important; max-height: none !important;
+  min-block-size: 0 !important; block-size: auto !important; max-block-size: none !important; flex: 0 0 auto !important;
+  padding: 0 !important; margin-block: 4px !important;
+  gap: 0 !important; contain: none !important; contain-intrinsic-size: none !important;
+  border-block-width: 0 !important;
+}
+[data-cgw-collapsed="head"]::before, [data-cgw-collapsed="head"]::after { content: none !important; display: none !important; }
+[data-cgw-collapsed="head"] > :not([data-cgw-bar]) { display: none !important; }
+[data-cgw-collapsed="head"] > [data-cgw-bar] {
+  justify-content: space-between; border: 1px dashed color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 8px; padding: 5px 9px; min-height: 30px;
+}
+[data-cgw-collapsed="tail"], [data-cgw-aux-hidden], [data-cgw-compact-wrapper="tail"] { display: none !important; }
+[data-cgw-compact-wrapper="head"] {
+  display: block !important; content-visibility: visible !important;
+  padding: 0 !important; margin-block: 0 !important; gap: 0 !important;
+  min-height: 0 !important; height: auto !important; max-height: none !important;
+  min-block-size: 0 !important; block-size: auto !important; max-block-size: none !important; flex: 0 0 auto !important;
+  contain: none !important; contain-intrinsic-size: none !important;
+  border-block-width: 0 !important;
+}
+/* Only the ancestor chain to the resolved-run header survives. This also
+   removes unlabeled native decorations inside a fully resolved exchange. */
+[data-cgw-compact-wrapper="head"] > :not([data-cgw-compact-wrapper="head"],[data-cgw-collapsed="head"],[data-cgw-bar]) { display: none !important; }
+[data-cgw-compact-wrapper="head"]::before, [data-cgw-compact-wrapper="head"]::after { content: none !important; display: none !important; }
+/* Leave the native header and bottom composer controls unobstructed. */
+#cgw-widget { position: fixed !important; top: 72px !important; right: 16px !important;
+  bottom: auto !important; left: auto !important;
+  z-index: 2147483000 !important; width: auto; max-width: calc(100vw - 32px);
+  height: auto; color-scheme: light dark; }
+#cgw-widget[hidden] { display:none !important; }
+[data-cgw-bar] [hidden] { display:none !important; }
+
+/* Sections: preserve the heading and hide only its identified body nodes. */
+[data-cgw-section-hidden] { display: none !important; }
+[data-cgw-section-controls] {
+  display: inline-flex !important; align-items: center; flex-wrap: wrap; gap: 4px;
+  margin-inline-start: .6em; vertical-align: middle;
+  font: 11px/1.4 system-ui, sans-serif !important; letter-spacing: normal; text-transform: none;
+  color: inherit; opacity: .78;
+}
+[data-cgw-section-controls]:hover, [data-cgw-section-controls]:focus-within,
+[data-cgw-section-done] > [data-cgw-section-controls] { opacity: 1; }
+[data-cgw-section-controls] button {
+  appearance: none; background: transparent; border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 6px; color: inherit; font: inherit; padding: 2px 7px; cursor: pointer; white-space: nowrap;
+}
+[data-cgw-section-controls] button:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+[data-cgw-section-controls] button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+[data-cgw-section-controls] button:disabled { opacity: .55; cursor: default; }
+[data-cgw-section-controls] button[hidden] { display: none !important; }
+[data-cgw-section-done] > [data-cgw-section-controls] > button:first-child {
+  border-color: color-mix(in srgb, #339966 65%, currentColor); background: color-mix(in srgb, #339966 10%, transparent);
+}
+
+/* Bookmark controls share the existing message bar, without another row. */
+[data-cgw-bar] button[data-cgw-bookmark] { display:inline-flex; align-items:center; justify-content:center; padding:3px 5px; border-color:transparent; min-width:24px; min-height:22px; }
+[data-cgw-bar] button[data-cgw-bookmark][aria-pressed="true"] { color:#d39a36; }
+[data-cgw-bar] button[data-cgw-bookmark][aria-pressed="true"] path { fill:currentColor; }
+button[data-cgw-resume] { display:inline-flex; align-items:center; justify-content:center; padding:3px 5px; border-color:transparent; min-width:24px; min-height:22px; }
+button[data-cgw-resume][aria-pressed="true"] { color:#60a5fa; border-color:currentColor; }
+button[data-cgw-resume][aria-pressed="true"] [data-cgw-flag] { fill:currentColor; }
+[data-cgw-jump-highlight] { outline:2px solid #d39a36 !important; outline-offset:3px; border-radius:6px; scroll-margin-block-start:96px; }
+
+/* Independent metadata pills, grouped for safe placement and wrapping. */
+[data-cgw-bar][hidden] { display:none !important; }
+:is([data-cgw-model-label],[data-cgw-time-only]) {
+  box-sizing: border-box; min-width: 0; max-width: 100%;
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  color: var(--text-primary, var(--token-text-primary, inherit)) !important;
+  opacity: 1 !important;
+}
+[data-cgw-meta-pill] {
+  box-sizing: border-box; flex: 0 1 auto; min-width: 0; max-width: 100%;
+  color: var(--text-primary, var(--token-text-primary, inherit)) !important;
+  opacity: 1 !important; font: 600 14px/1.45 system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  text-transform: none; letter-spacing: normal;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 46%, transparent);
+  border-radius: 7px; padding: 3px 9px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+:is([data-cgw-model-label],[data-cgw-time-only])[data-cgw-model-placement="native"] {
+  display: inline-flex; flex: 0 1 auto; align-self: center; vertical-align: middle;
+  margin-inline-start: 8px;
+}
+:is([data-cgw-model-label],[data-cgw-time-only])[data-cgw-model-placement="footer"] {
+  display: flex; align-self: flex-start; width: fit-content;
+  margin-block: 10px 6px;
+}
+:is([data-cgw-model-label],[data-cgw-time-only])[hidden] { display: none !important; }
+
+/* Prompt timestamps sit beneath the user message, aligned with its bubble. */
+[data-cgw-prompt-time][data-cgw-model-placement="footer"] { margin-inline-start: auto; }
+[data-cgw-handoff-status] {
+  position:fixed!important; top:116px; right:16px; max-width:min(380px,calc(100vw - 32px)); z-index:2147483001!important;
+  box-sizing:border-box; padding:12px; border:1px solid color-mix(in srgb,CanvasText 28%,transparent); border-radius:10px;
+  background:Canvas; color:CanvasText; font:13px/1.4 system-ui,sans-serif; box-shadow:0 6px 20px #0004;
+}
+[data-cgw-handoff-status] button { border:1px solid color-mix(in srgb,CanvasText 28%,transparent); border-radius:6px; margin:8px 6px 0 0; padding:4px 8px; background:Canvas; color:CanvasText; cursor:pointer; }
+
+/* Active conversation's history count. Noninteractive, no impact on native click targets. */
+[data-cgw-message-count] {
+  display:inline-flex !important; align-items:center; justify-content:center; flex:none;
+  vertical-align:middle; margin-inline-start:6px; padding:1px 6px;
+  border:1px solid color-mix(in srgb,currentColor 38%,transparent); border-radius:999px;
+  font:600 11px/1.5 system-ui,sans-serif !important; color:inherit; white-space:nowrap;
+  font-variant-numeric:tabular-nums; text-decoration:none;
+}

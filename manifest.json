@@ -1,0 +1,63 @@
+{
+  "manifest_version": 2,
+  "name": "ChatGPT Workflow",
+  "version": "0.4.13",
+  "description": "New-tab navigation, resume points, metadata, bookmarks, resolved exchanges, sections, branch trees and bulk cleanup.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chatgpt-workflow@local.tools",
+      "strict_min_version": "115.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "incognito": "not_allowed",
+  "permissions": [
+    "storage",
+    "webNavigation",
+    "cookies",
+    "https://chatgpt.com/*"
+  ],
+  "background": {
+    "scripts": [
+      "src/core.js",
+      "src/background.js"
+    ],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "src/diagnostics.js",
+        "src/core.js",
+        "src/dom.js",
+        "src/cleanup-core.js",
+        "src/cleanup-ui.js",
+        "src/bookmark-nav.js",
+        "src/model-labels.js",
+        "src/analysis-collapse.js",
+        "src/handoff.js",
+        "src/content.js"
+      ],
+      "css": [
+        "src/content.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "browser_action": {
+    "default_title": "ChatGPT Workflow",
+    "default_popup": "src/popup.html",
+    "default_icon": "icon.svg"
+  }
+}
